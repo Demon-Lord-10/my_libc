@@ -1,4 +1,5 @@
 #include "my_libc.h"
+#include <stdalign.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -23,7 +24,7 @@ int my_islower(int c){
 }
 
 int my_isspace(int c){
-    return (c == ' ' || c == '\n' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r');
+    return (c == ' ' || c == '\n' || c == '\t' || c == '\v' || c == '\f' || c == '\r');
 }
 
 int my_isxdigit(int c){
@@ -92,6 +93,7 @@ char *my_strncpy(char *d, const char *s, size_t n){
 }
 
 char *my_strcat(char *d, const char *s){
+
     char *x = d+my_strlen(d);
     my_strncpy(x,s,my_strlen(s)+1);
 
@@ -148,7 +150,7 @@ char  *my_strchr(const char *s, int c){
         if(*x == (char)c) return x;
         ++x;
     }
-    if(c == '\0') return x;
+    if((char)c == '\0') return x;
     return NULL;
 }
 
@@ -160,25 +162,29 @@ char *my_strrchr(const char *s, int c){
         if(*x == (char)c) y = x;
         ++x;
     }
-    if(c == '\0') return x;
+    if((char)c == '\0') return x;
     return y;
 }
 
 char *my_strstr(const char *h, const char *n){
+
     size_t j = 0;
 
     if(!*n) return (char *)h;
 
     for(; *h; h++) {
-        for(; n[j] && h[j] == n[j]; j++);
+        for(j = 0; n[j] && h[j] == n[j]; j++);
         if(!n[j]) return (char *)h;
     }
+
     return NULL;
 }
 
 size_t my_strspn(const char *s, const char *accept){
+
     char set[256]={0};
     size_t i = 0;
+
     for(;accept[i] != '\0'; ++i){
         set[(unsigned char)accept[i]] = 1;
     }
@@ -190,6 +196,7 @@ size_t my_strspn(const char *s, const char *accept){
         else break;
         ++s;
     }
+
     return i;
 }
 
@@ -280,6 +287,86 @@ void my_strrev(char *s){
     }
 }
 
+void *my_memset(void *p, int c, size_t n){
+
+    unsigned char *x = (unsigned char *)p;
+    while(n){
+        *x = (unsigned char)c;
+        ++x;
+        --n;
+    }
+    return (void *)p;
+}
+
+void *my_memcpy(void *d, const void *s, size_t n){
+
+    unsigned char *dest = (unsigned char *)d;
+    const unsigned char *src = (const unsigned char *)s;
+
+    while(n){
+        *dest++ = *src++;
+        --n;
+    }
+    return (void *)d;
+}
+
+void *my_memmove(void *d, const void *s, size_t n){
+
+    unsigned char * dest = (unsigned char *)d;
+    const unsigned char * src = (const unsigned char *)s;
+
+    if(dest == src) return d;
+
+    if(dest < src){
+        while(n){
+            *dest++ = *src++;
+            --n;
+        }
+    }
+    else{
+        dest += n;
+        src += n;
+        while(n){
+            *--dest = *--src;
+            --n;
+        }
+    }
+
+    return (void *)d;
+}
+
+int my_memcmp(const void *a, const void *b, size_t n){
+
+    const unsigned char *x = (const unsigned char *)a;
+    const unsigned char *y = (const unsigned char *)b;
+
+    while(n){
+        if(*x != *y){
+            return *x - *y;
+        }
+        ++x;
+        ++y;
+        --n;
+    }
+
+    return 0;
+}
+
+void *my_memchr(const void *p, int c, size_t n){
+
+    const unsigned char *x = (const unsigned char *)p;
+
+    while(n){
+        if((unsigned char)c == *x){
+            return (void *)x;
+        }
+        ++x;
+        --n;
+    }
+
+    return NULL;
+}
+
 int my_atoi(const char *s){
     uint8_t sign = 0;
     int num = 0;
@@ -326,8 +413,8 @@ void      my_itoa(long value, char *buf, int base);
 
 
 #define MAX_ALLOC 200
-#define ALIGN 8
-#define SIZE (1024*1024)
+#define HEAP_ALIGN 8
+#define HEAP_SIZE (1024*1024)
 
 typedef struct {
     size_t address;
@@ -335,8 +422,8 @@ typedef struct {
     uint8_t in_use;
 }malloc_info_t;
 
-static unsigned char heap[SIZE];
-static size_t freespace = SIZE;
+static alignas(HEAP_ALIGN) unsigned char heap[HEAP_SIZE];
+static size_t freespace = HEAP_SIZE;
 static size_t allocated = 0;
 static malloc_info_t table[MAX_ALLOC] = {0};
 
@@ -349,9 +436,9 @@ void *my_malloc(size_t n){
     size_t heap_index = 0;
     void * address = NULL;
 
-    if(allocated >= MAX_ALLOC || n == 0 || n > SIZE - (ALIGN - 1)) return NULL;
+    if(allocated >= MAX_ALLOC || n == 0 || n > HEAP_SIZE - (HEAP_ALIGN - 1)) return NULL;
 
-    n = (n + (ALIGN-1)) & ~(size_t)(ALIGN - 1);
+    n = (n + (HEAP_ALIGN-1)) & ~(size_t)(HEAP_ALIGN - 1);
 
     if(n > freespace) return NULL;
 
@@ -381,7 +468,7 @@ void *my_malloc(size_t n){
         }
     }
 
-    if(SIZE - heap_index < n){
+    if(HEAP_SIZE - heap_index < n){
         return NULL;
     }
 
@@ -410,7 +497,7 @@ void my_free(void *ptr){
     uintptr_t p = (uintptr_t)ptr;
     uintptr_t base = (uintptr_t)heap;
 
-    if(ptr == NULL || allocated == 0 || p < base || p >= base + SIZE){
+    if(ptr == NULL || allocated == 0 || p < base || p >= base + HEAP_SIZE){
         return;
     }
 
@@ -437,5 +524,72 @@ void my_free(void *ptr){
     }
 }
 
-void *my_calloc(size_t n, size_t size);
-void *my_realloc(void *p, size_t n);
+void *my_calloc(size_t n, size_t size){
+
+    if(size != 0 && n > SIZE_MAX / size) return NULL;
+
+    size_t total = n*size;
+    unsigned char * ptr = (unsigned char*)my_malloc(total);
+
+    if(!ptr) return NULL;
+
+    my_memset(ptr, 0u, total);
+
+    return (void *)ptr;
+
+}
+
+void *my_realloc(void *p, size_t n){
+
+    size_t index = 0;
+    size_t heap_index = 0;
+    size_t old_size = 0;
+    size_t limit = 0;
+    void *address = NULL;
+    uintptr_t addr = (uintptr_t)p;
+    uintptr_t base = (uintptr_t)heap;
+
+    if (p == NULL) return my_malloc(n);
+    if (n == 0){
+        my_free(p);
+        return NULL; 
+    }
+
+    if(addr < base || addr >= base + HEAP_SIZE) return NULL;
+
+    heap_index = (size_t)(addr - base);
+
+    for(index = 0; index < allocated; ++index){
+        if(table[index].address == heap_index) break;
+    }
+
+    if(index == allocated) return NULL;
+
+    if(n > HEAP_SIZE - (HEAP_ALIGN - 1)) return NULL;
+
+    n = (n + (HEAP_ALIGN - 1)) & ~(size_t)(HEAP_ALIGN - 1);
+
+    old_size = table[index].size;
+
+    if(n <= old_size){
+        freespace += old_size - n;
+        table[index].size = n;
+        return p;
+    }
+
+    limit = (index + 1 < allocated) ? table[index + 1].address : HEAP_SIZE;
+
+    if(heap_index + n <= limit){
+        freespace -= n - old_size;
+        table[index].size = n;
+        return p;
+    }
+
+    address = my_malloc(n);
+    if(!address) return NULL;
+
+    my_memcpy(address, p, old_size);
+    my_free(p);
+
+    return address;
+}

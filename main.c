@@ -23,11 +23,11 @@
 #define T_TOLOWER
 
 /* memory */
-/* #define T_MEMSET  */
-/* #define T_MEMCPY  */
-/* #define T_MEMMOVE */
-/* #define T_MEMCMP  */
-/* #define T_MEMCHR  */
+#define T_MEMSET
+#define T_MEMCPY
+#define T_MEMMOVE
+#define T_MEMCMP
+#define T_MEMCHR
 
 /* string */
 #define T_STRLEN
@@ -59,8 +59,8 @@
 
 /* allocator */
 #define T_MALLOC     /* also tests free */
-/* #define T_CALLOC  */   /* needs malloc + free */
-/* #define T_REALLOC */   /* needs malloc + free */
+#define T_CALLOC     /* needs malloc + free */
+#define T_REALLOC    /* needs malloc + free */
 
 /* math (build with -lm) */
 /* #define T_FABS  */
