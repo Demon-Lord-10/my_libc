@@ -255,7 +255,23 @@ char  *my_strtok(char *s, const char *delim){
     return start;
 }
 
-char *my_strdup(const char *s);                     //Requires Malloc
+char *my_strdup(const char *s){
+
+    size_t len = my_strlen(s);
+    char *x = my_malloc(len+1);
+
+    if(x == NULL) return NULL;
+
+    char *y = x;
+
+    while(len--){
+        *y++ = *s++;
+    }
+
+    *y = '\0';
+
+    return x;
+}
 
 size_t my_strlcpy(char *d, const char *s, size_t n){
     const char *start = s;
@@ -592,4 +608,12 @@ void *my_realloc(void *p, size_t n){
     my_free(p);
 
     return address;
+}
+
+int my_abs(int x){
+    return (x<0)?(-x):(x);
+}
+
+long my_labs(long x){
+    return (x<0)?(-x):(x);
 }

@@ -42,7 +42,7 @@
 #define T_STRSPN
 #define T_STRPBRK
 #define T_STRTOK
-/* #define T_STRDUP  */   /* needs malloc + free */
+#define T_STRDUP
 #define T_STRREV
 
 /* conversion */
@@ -50,7 +50,7 @@
 /* #define T_STRTOL  */
 /* #define T_STRTOUL */
 /* #define T_ITOA    */
-/* #define T_ABS     */   /* also tests labs */
+#define T_ABS        /* also tests labs */
 
 /* sort / search / rand */
 /* #define T_QSORT   */
