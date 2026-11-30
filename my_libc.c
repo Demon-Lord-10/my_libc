@@ -52,6 +52,12 @@ int my_tolower(int c){
     return (c+32);
 }
 
+
+/*
+ *OLD Version
+ *
+ *
+
 size_t my_strlen(const char *s){
     size_t i = 0;
     while(s[i]!='\0'){
@@ -87,6 +93,49 @@ char *my_strncpy(char *d, const char *s, size_t n){
     while(i < n){
         d[i] = '\0';
         ++i;
+    }
+
+    return d;
+}
+
+ *
+ *
+ * **/
+
+size_t my_strlen(const char *s){
+    const char *x = s;
+
+    while(*x++);
+
+    return (size_t)(x-s-1);
+}
+
+size_t my_strnlen(const char *s, size_t n){
+    const char *x = s;
+
+    while(n-- && *x){
+        ++x;
+    }
+
+    return (size_t)(x-s);
+}
+
+char *my_strcpy(char *d, const char *s){
+    char *dest = d;
+
+    while((*dest++=*s++));
+
+    return d;
+}
+
+char *my_strncpy(char *d, const char *s, size_t n){
+    char *dest = d;
+    while(n && (*dest++ = *s++)){
+        --n;
+    }
+
+    while(n-- > 1){
+        *dest++ = '\0';
     }
 
     return d;
